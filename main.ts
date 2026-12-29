@@ -1,7 +1,18 @@
 // Sandbox entrypoint for predicted-perps-week-01 (program/v1, Node 22, standard library only).
 // Copies PREDICTED.json from the repository root (/bot) to /output/PREDICTED.json.
-// Live trading runs on your own infrastructure using starter/node/bot.mjs or starter/python/main.py;
-// this sandbox runs with no network and env_secrets: false.
+// Live trading runs on your own infrastructure using node/bot.mjs or python/main.py;
+// this sandbox runs with no network and env_secrets: false, so no keys are read here.
+//
+// Strategy (live bot, node/bot.mjs): conservative long-or-flat momentum on
+// BTC/ETH/SOL perpetuals (Hyperliquid symbols on predicted.gg). Prices are
+// polled from Hyperliquid's public API; a position is only opened when the
+// fast moving average sits clearly above the slow one (signal threshold
+// 0.4%), sized at a small fraction of equity per symbol (MAX_POSITION_FRAC,
+// run at 0.03) to keep drawdown and variance low for MPPM(gamma=10).
+// No shorts, no leverage lottery: one liquidation scores at the floor, so
+// the bot prefers staying flat over forcing trades in a flat/down tape.
+// Every race order is tagged mf1.<commit8>.<n> for repo-to-tape attribution,
+// perpetuals only (a spot fill would be out of class and fail the entry).
 
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
