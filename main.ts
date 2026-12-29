@@ -13,6 +13,16 @@
 // the bot prefers staying flat over forcing trades in a flat/down tape.
 // Every race order is tagged mf1.<commit8>.<n> for repo-to-tape attribution,
 // perpetuals only (a spot fill would be out of class and fail the entry).
+//
+// Revision note (29 Dec): main.py was still the untouched kit starter, so
+// the Python entrypoint now carries the same strategy write-up as this
+// file. Parameters I settled on after the first live hours: poll every
+// 60s (faster polling just churns fees on a 0.4% threshold), keep
+// MAX_POSITION_FRAC at 0.03 so all three symbols long at once is still
+// under 10% of equity, and never average down — if the fast MA rolls
+// back under the slow MA the position closes instead of being defended.
+// The sandbox copy below stays deliberately boring: no network, no keys,
+// just the PREDICTED.json receipt into /output for the checker.
 
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
